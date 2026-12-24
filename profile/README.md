@@ -55,18 +55,26 @@ cooperative-alert consensus), [`meshtastic`](https://github.com/perotheia-packag
 [`connectivity-ws`](https://github.com/perotheia-packages/connectivity-ws) — an
 **integration workspace** that submodules related connectivity packages and composes
 them into deployable apps with port-connected pipelines (v2v + meshtastic today). See
-the tutorial's [Advanced deployment › Packages](https://github.com/perotheia/theia/wiki)
+the tutorial's [Advanced deployment › Packages](https://github.com/perotheia/theia/wiki/Tutorial-9-Advanced)
 chapter.
 
 ## Getting started
 
-Install the framework, scaffold your own workspace, generate + build an app:
+Check the framework out, scaffold your own workspace beside it, generate, build and start an app
+(the same steps CI runs, `ci/run.sh` in theia):
 
 ```sh
-pip install artheia                      # the DSL + generators (artheia, artheia-lsp)
-theia init                               # scaffold a consuming workspace
-artheia gen-app --kind fc app.art --out apps --proto-out platform/proto
-bazel build //apps/...                   # compiles against the Theia runtime
+git clone --recurse-submodules https://github.com/perotheia/theia && cd theia
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e artheia/ -e 'rf-theia/[mcp]'   # the DSL + generators, the test harness
+source env.sh                                 # THEIA_ROOT, PATH
+
+mkdir ~/my_ws && cd ~/my_ws
+theia init --name pilot                       # scaffold a consuming workspace
+artheia gen-fc system/pilot/component.art     # C++ into apps/, proto into proto/
+artheia gen-manifest system/pilot/component.art manifest/pilot/manifest.py
+bazel build //apps/...                        # compiles against the Theia runtime
+theia manifest pilot && theia install pilot && theia start
 ```
 
 See each repo's README for details. Licensed under **Apache-2.0**.
